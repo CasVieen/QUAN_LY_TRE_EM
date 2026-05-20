@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KidSafe Link - Quản lý Sử dụng Thiết bị Trẻ em</title>
+  <!-- Google Fonts: Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS for Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- CSS Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- App Container -->
+  <div class="app-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">🛡️</div>
+        <div class="logo-text">
+          <h1>KidSafe Link</h1>
+          <span>Yêu thương & Bảo vệ</span>
+        </div>
+      </div>
+      
+      <nav class="sidebar-menu">
+        <a href="#" class="menu-item active" data-tab="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Tổng quan</span>
+        </a>
+        <a href="#" class="menu-item" data-tab="time-mgmt">
+          <i data-lucide="clock"></i>
+          <span>Quản lý thời gian</span>
+        </a>
+        <a href="#" class="menu-item" data-tab="app-filter">
+          <i data-lucide="shield-alert"></i>
+          <span>Bộ lọc & Ứng dụng</span>
+        </a>
+        <a href="#" class="menu-item" data-tab="location">
+          <i data-lucide="map-pin"></i>
+          <span>Định vị vị trí</span>
+        </a>
+        <a href="#" class="menu-item" data-tab="reports">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Báo cáo sử dụng</span>
+        </a>
+        <a href="#" class="menu-item" data-tab="agreements">
+          <i data-lucide="handshake"></i>
+          <span>Thỏa thuận gia đình</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar">👨‍👩‍👧</div>
+          <div class="user-info">
+            <p class="name">Bố mẹ Gia Bảo</p>
+            <span class="role">Tài khoản chính</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top header bar -->
+      <header class="main-header">
+        <div class="header-title">
+          <h2 id="page-title">Tổng quan hệ thống</h2>
+          <p id="page-subtitle">Giám sát trạng thái của con trong thời gian thực</p>
+        </div>
+        <div class="header-actions">
+          <div class="active-profile-selector">
+            <span class="profile-label">Đang quản lý:</span>
+            <div class="profile-badge active">
+              <span class="profile-avatar">🧒</span>
+              <span class="profile-name">Gia Bảo (8 tuổi)</span>
+            </div>
+          </div>
+          <button class="btn btn-warning" id="btn-quick-lock">
+            <i data-lucide="lock"></i> Khóa khẩn cấp
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Tab Contents -->
+      <div class="tab-container">
+        
+        <!-- Tab 1: Dashboard -->
+        <section id="tab-dashboard" class="tab-content active">
+          
+          <!-- Status Overview Widgets -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon bg-soft-blue">📱</div>
+              <div class="stat-details">
+                <span class="stat-label">Thời gian hôm nay</span>
+                <h3 class="stat-value" id="dash-screen-time">1 giờ 15 phút</h3>
+                <span class="stat-sub text-success">Còn lại 45 phút</span>
+              </div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-icon bg-soft-green" id="dash-status-emoji">📖</div>
+              <div class="stat-details">
+                <span class="stat-label">Trạng thái hiện tại</span>
+                <h3 class="stat-value" id="dash-status-text">Đang Học Bài</h3>
+                <span class="stat-sub" id="dash-status-sub">Chế độ học tập tự động</span>
+              </div>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-icon bg-soft-yellow">📍</div>
+              <div class="stat-details">
+                <span class="stat-label">Vị trí hiện tại</span>
+                <h3 class="stat-value" id="dash-location-text">Trường học</h3>
+                <span class="stat-sub text-success">Trong vùng an toàn</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            
+            <!-- Left Side: Quick Controls & Request Feed -->
+            <div class="dash-left">
+              
+              <!-- Quick Mode Controls -->
+              <div class="card playful-card">
+                <div class="card-header">
+                  <h4 class="card-title">⚡ Chế độ hoạt động nhanh</h4>
+                </div>
+                <div class="card-body">
+                  <div class="control-list">
+                    <div class="control-item">
+                      <div class="control-info">
+                        <strong>📖 Chế độ học tập</strong>
+                        <p>Khóa các app game, TikTok, YouTube giải trí</p>
+                      </div>
+                      <label class="switch">
+                        <input type="checkbox" id="toggle-study-mode" checked>
+                        <span class="slider round"></span>
+                      </label>
+                    </div>
+                    
+                    <div class="control-item">
+                      <div class="control-info">
+                        <strong>🌙 Chế độ ngủ</strong>
+                        <p>Khóa điện thoại vào buổi tối từ 21:00 đến 06:00</p>
+                      </div>
+                      <label class="switch">
+                        <input type="checkbox" id="toggle-sleep-mode">
+                        <span class="slider round"></span>
+                      </label>
+                    </div>
+
+                    <div class="control-item">
+                      <div class="control-info">
+                        <strong>🚫 Bộ lọc web độc hại</strong>
+                        <p>Lọc video, hình ảnh không hợp độ tuổi</p>
+                      </div>
+                      <label class="switch">
+                        <input type="checkbox" id="toggle-web-filter" checked>
+                        <span class="slider round"></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pending Requests from Child -->
+              <div class="card playful-card">
+                <div class="card-header header-with-badge">
+                  <h4 class="card-title">📨 Yêu cầu từ con cần duyệt</h4>
+                  <span class="badge badge-rose" id="requests-count">1</span>
+                </div>
+                <div class="card-body">
+                  <div class="request-list" id="pending-requests-list">
+                    <!-- Request Item -->
+                    <div class="request-item" id="req-1">
+                      <div class="request-emoji">🎮</div>
+                      <div class="request-details">
+                        <div class="request-header">
+                          <span class="req-title">Xin thêm <strong>15 phút</strong> chơi game</span>
+                          <span class="req-time">2 phút trước</span>
+                        </div>
+                        <p class="req-reason">"Con vừa làm xong bài tập Tiếng Việt, ba mẹ cho con chơi một tí nhé!"</p>
+                        <div class="req-actions">
+                          <button class="btn btn-sm btn-success btn-approve-req" data-id="1">Duyệt ngay</button>
+                          <button class="btn btn-sm btn-outline-rose btn-reject-req" data-id="1">Từ chối</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right Side: Alert Streams & Quick Agreement View -->
+            <div class="dash-right">
+              
+              <!-- Warning/Alert panel -->
+              <div class="card playful-card border-warning">
+                <div class="card-header">
+                  <h4 class="card-title">⚠️ Cảnh báo hoạt động bất thường</h4>
+                </div>
+                <div class="card-body scroll-panel">
+                  <div class="alert-list" id="alerts-container">
+                    <div class="alert-item alert-danger">
+                      <span class="alert-icon">🚫</span>
+                      <div class="alert-text">
+                        <p><strong>Gia Bảo</strong> đã cố gắng truy cập trang web bị chặn: <code>gamevui.com</code></p>
+                        <span class="alert-time">Hôm nay, 15:10</span>
+                      </div>
+                    </div>
+                    <div class="alert-item alert-warning">
+                      <span class="alert-icon">⏰</span>
+                      <div class="alert-text">
+                        <p>Sử dụng TikTok liên tục quá 30 phút trong giờ nghỉ</p>
+                        <span class="alert-time">Hôm nay, 12:40</span>
+                      </div>
+                    </div>
+                    <div class="alert-item alert-info">
+                      <span class="alert-icon">📍</span>
+                      <div class="alert-text">
+                        <p>Đã rời khỏi vùng an toàn <strong>Trường tiểu học</strong></p>
+                        <span class="alert-time">Hôm nay, 11:30</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Agreement status -->
+              <div class="card playful-card">
+                <div class="card-header">
+                  <h4 class="card-title">📜 Khế ước gia đình đang thực hiện</h4>
+                </div>
+                <div class="card-body">
+                  <div class="agreement-progress-list">
+                    <div class="agree-progress-item">
+                      <div class="agree-progress-info">
+                        <span>Đọc sách 30 phút/ngày</span>
+                        <strong>4/5 ngày tuần này</strong>
+                      </div>
+                      <div class="progress-bar-container">
+                        <div class="progress-bar bg-green" style="width: 80%"></div>
+                      </div>
+                    </div>
+                    <div class="agree-progress-item">
+                      <div class="agree-progress-info">
+                        <span>Không dùng điện thoại trong bữa ăn</span>
+                        <strong>Đạt tuần này 🌟</strong>
+                      </div>
+                      <div class="progress-bar-container">
+                        <div class="progress-bar bg-blue" style="width: 100%"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Tab 2: Time Management -->
+        <section id="tab-time-mgmt" class="tab-content">
+          <div class="grid-2-col">
+            
+            <div class="card playful-card">
+              <div class="card-header">
+                <h4 class="card-title">⏰ Đặt giới hạn sử dụng tổng hàng ngày</h4>
+              </div>
+              <div class="card-body">
+                <div class="limit-setting-box">
+                  <div class="limit-value-display">
+                    <span class="limit-value-number" id="lbl-total-limit">2</span>
+                    <span class="limit-value-unit">Giờ / Ngày</span>
+                  </div>
+                  
+                  <div class="slider-container">
+                    <input type="range" min="0" max="8" step="0.5" value="2" class="playful-slider" id="input-total-limit">
+                    <div class="slider-ticks">
+                      <span>0h (Khóa)</span>
+                      <span>2h</span>
+                      <span>4h</span>
+                      <span>6h</span>
+                      <span>8h</span>
+                    </div>
+                  </div>
+                  
+                  <p class="limit-desc">Phụ huynh có thể điều chỉnh thanh trượt để thay đổi tổng thời gian sử dụng điện thoại của con trong ngày hôm nay.</p>
+                </div>
+
+                <div class="app-specific-limits mt-4">
+                  <h5 class="sub-section-title">⏱️ Giới hạn riêng từng ứng dụng</h5>
+                  <div class="app-limit-list">
+                    
+                    <div class="app-limit-item">
+                      <div class="app-limit-brand">
+                        <span class="app-logo-mini text-red">🎥</span>
+                        <span>YouTube Kids</span>
+                      </div>
+                      <div class="app-limit-action">
+                        <select class="form-select limit-select" data-app="youtube">
+                          <option value="unlimited">Không giới hạn</option>
+                          <option value="60" selected>Tối đa 1 tiếng</option>
+                          <option value="30">Tối đa 30 phút</option>
+                          <option value="block">Chặn hoàn toàn</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="app-limit-item">
+                      <div class="app-limit-brand">
+                        <span class="app-logo-mini text-violet">🎵</span>
+                        <span>TikTok</span>
+                      </div>
+                      <div class="app-limit-action">
+                        <select class="form-select limit-select" data-app="tiktok">
+                          <option value="unlimited">Không giới hạn</option>
+                          <option value="60">Tối đa 1 tiếng</option>
+                          <option value="30" selected>Tối đa 30 phút</option>
+                          <option value="block">Chặn hoàn toàn</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="app-limit-item">
+                      <div class="app-limit-brand">
+                        <span class="app-logo-mini text-blue">🎮</span>
+                        <span>Roblox / Games</span>
+                      </div>
+                      <div class="app-limit-action">
+                        <select class="form-select limit-select" data-app="roblox">
+                          <option value="unlimited">Không giới hạn</option>
+                          <option value="60">Tối đa 1 tiếng</option>
+                          <option value="30">Tối đa 30 phút</option>
+                          <option value="block" selected>Chặn hoàn toàn</option>
+                        </select>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="card playful-card">
+              <div class="card-header">
+                <h4 class="card-title">📅 Thời gian biểu tự động khóa/mở</h4>
+              </div>
+              <div class="card-body">
+                <p class="section-desc">Cấu hình thời gian cụ thể tự động kích hoạt chế độ khóa ứng dụng giải trí.</p>
+                
+                <div class="schedule-config">
+                  <!-- Study Hours Setup -->
+                  <div class="schedule-group">
+                    <div class="schedule-header">
+                      <div>
+                        <strong>📖 Giờ học tập buổi tối</strong>
+                        <p class="text-muted text-sm">Chặn tất cả mạng xã hội & game</p>
+                      </div>
+                      <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider round"></span>
+                      </label>
+                    </div>
+                    <div class="time-inputs">
+                      <div class="time-field">
+                        <label>Từ:</label>
+                        <input type="time" value="19:00" class="form-control">
+                      </div>
+                      <div class="time-field">
+                        <label>Đến:</label>
+                        <input type="time" value="21:00" class="form-control">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Sleep Hours Setup -->
+                  <div class="schedule-group mt-3">
+                    <div class="schedule-header">
+                      <div>
+                        <strong>🌙 Giờ ngủ ban đêm</strong>
+                        <p class="text-muted text-sm">Khóa hoàn toàn điện thoại, chỉ cho phép gọi khẩn cấp</p>
+                      </div>
+                      <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider round"></span>
+                      </label>
+                    </div>
+                    <div class="time-inputs">
+                      <div class="time-field">
+                        <label>Từ:</label>
+                        <input type="time" value="21:30" class="form-control">
+                      </div>
+                      <div class="time-field">
+                        <label>Đến:</label>
+                        <input type="time" value="06:00" class="form-control">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Tab 3: App & Web Filter -->
+        <section id="tab-app-filter" class="tab-content">
+          <div class="grid-2-col">
+            
+            <!-- App Manager Card -->
+            <div class="card playful-card">
+              <div class="card-header">
+                <h4 class="card-title">🛡️ Danh sách quản lý ứng dụng</h4>
+              </div>
+              <div class="card-body">
+                <p class="section-desc">Phụ huynh có thể cấm hoặc cho phép truy cập trực tiếp các ứng dụng trên máy con.</p>
+                
+                <div class="app-control-grid">
+                  
+                  <div class="app-control-card">
+                    <div class="app-brand-info">
+                      <span class="app-logo">🎵</span>
+                      <div>
+                        <strong>TikTok</strong>
+                        <span class="app-cat">Mạng xã hội</span>
+                      </div>
+                    </div>
+                    <div class="app-status-btn-group">
+                      <button class="btn btn-xs btn-success app-toggle-btn" data-app="tiktok" data-status="allow">Cho phép</button>
+                      <button class="btn btn-xs btn-rose app-toggle-btn active" data-app="tiktok" data-status="block">Chặn</button>
+                    </div>
+                  </div>
+
+                  <div class="app-control-card">
+                    <div class="app-brand-info">
+                      <span class="app-logo">🎥</span>
+                      <div>
+                        <strong>YouTube</strong>
+                        <span class="app-cat">Video giải trí</span>
+                      </div>
+                    </div>
+                    <div class="app-status-btn-group">
+                      <button class="btn btn-xs btn-success app-toggle-btn active" data-app="youtube" data-status="allow">Cho phép</button>
+                      <button class="btn btn-xs btn-rose app-toggle-btn" data-app="youtube" data-status="block">Chặn</button>
+                    </div>
+                  </div>
+
+                  <div class="app-control-card">
+                    <div class="app-brand-info">
+                      <span class="app-logo">🎮</span>
+                      <div>
+                        <strong>Roblox</strong>
+                        <span class="app-cat">Trò chơi</span>
+                      </div>
+                    </div>
+                    <div class="app-status-btn-group">
+                      <button class="btn btn-xs btn-success app-toggle-btn" data-app="roblox" data-status="allow">Cho phép</button>
+                      <button class="btn btn-xs btn-rose app-toggle-btn active" data-app="roblox" data-status="block">Chặn</button>
+                    </div>
+                  </div>
+
+                  <div class="app-control-card">
+                    <div class="app-brand-info">
+                      <span class="app-logo">💬</span>
+                      <div>
+                        <strong>Facebook Messenger</strong>
+                        <span class="app-cat">Nhắn tin</span>
+                      </div>
+                    </div>
+                    <div class="app-status-btn-group">
+                      <button class="btn btn-xs btn-success app-toggle-btn active" data-app="messenger" data-status="allow">Cho phép</button>
+                      <button class="btn btn-xs btn-rose app-toggle-btn" data-app="messenger" data-status="block">Chặn</button>
+                    </div>
+                  </div>
+
+                  <div class="app-control-card">
+                    <div class="app-brand-info">
+                      <span class="app-logo">🦉</span>
+                      <div>
+                        <strong>Duolingo</strong>
+                        <span class="app-cat">Học tập</span>
+                      </div>
+                    </div>
+                    <div class="app-status-btn-group">
+                      <button class="btn btn-xs btn-success app-toggle-btn active" data-app="duolingo" data-status="allow" disabled>Mặc định cho phép</button>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- Web Filter Card -->
+            <div class="card playful-card">
+              <div class="card-header">
+                <h4 class="card-title">🌐 Bộ lọc nội dung Website</h4>
+              </div>
+              <div class="card-body">
+                <div class="content-filter-settings">
+                  <div class="control-item">
+                    <div class="control-info">
+                      <strong>🔞 Chặn web người lớn & bạo lực</strong>
+                      <p>Hệ thống tự động quét và chặn hàng triệu web đen</p>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="block-adult-sites" checked>
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+
+                  <div class="control-item mt-3">
+                    <div class="control-info">
+                      <strong>🎲 Chặn trang web cờ bạc, game online</strong>
+                      <p>Khóa các cổng game web lậu và cá cược</p>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="block-gambling-sites" checked>
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="custom-blacklist mt-4">
+                  <h5 class="sub-section-title">🚫 Tự thêm trang web muốn chặn (Blacklist)</h5>
+                  <div class="input-add-group">
+                    <input type="text" id="input-blacklist-url" placeholder="ví dụ: facebook.com, gamevui.com..." class="form-control">
+                    <button class="btn btn-rose" id="btn-add-blacklist">Chặn ngay</button>
+                  </div>
+                  
+                  <div class="blacklist-tags mt-3" id="blacklist-tags-container">
+                    <span class="blacklist-tag">gamevui.com <button class="btn-remove-tag" data-url="gamevui.com">×</button></span>
+                    <span class="blacklist-tag">phimmoi.net <button class="btn-remove-tag" data-url="phimmoi.net">×</button></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Tab 4: Location Tracking -->
+        <section id="tab-location" class="tab-content">
+          <div class="card playful-card map-container-card">
+            <div class="card-header map-header">
+              <h4 class="card-title">📍 Bản đồ định vị thời gian thực</h4>
+              <div class="map-controls">
+                <button class="btn btn-sm btn-outline-primary" id="btn-trigger-geofence-in">Giả lập: Con về nhà</button>
+                <button class="btn btn-sm btn-outline-warning" id="btn-trigger-geofence-out">Giả lập: Con rời trường học</button>
+              </div>
+            </div>
+            <div class="card-body map-body-panel">
+              <div class="map-grid">
+                
+                <!-- Map Div -->
+                <div id="map"></div>
+                
+                <!-- Map Sidebar Status -->
+                <div class="map-status-panel">
+                  <div class="location-card">
+                    <span class="loc-marker-icon bg-soft-blue">🏫</span>
+                    <div class="loc-details">
+                      <strong>Vị trí hiện tại:</strong>
+                      <p class="current-loc-name" id="map-current-loc">Trường tiểu học Kim Đồng</p>
+                      <span class="last-updated" id="map-last-updated">Cập nhật: 1 phút trước</span>
+                    </div>
+                  </div>
+
+                  <div class="geofence-list">
+                    <h5 class="sub-section-title">🔔 Vùng an toàn đã thiết lập</h5>
+                    
+                    <div class="geofence-item active">
+                      <div class="geofence-info">
+                        <strong>🏠 Nhà riêng</strong>
+                        <span>Bán kính 200m • Nhận báo động khi đi/đến</span>
+                      </div>
+                      <span class="geofence-status in-zone">Đã rời đi</span>
+                    </div>
+
+                    <div class="geofence-item active">
+                      <div class="geofence-info">
+                        <strong>🏫 Trường tiểu học</strong>
+                        <span>Bán kính 300m • Nhận báo động khi đi/đến</span>
+                      </div>
+                      <span class="geofence-status in-zone success-status">Đang ở đây</span>
+                    </div>
+                  </div>
+
+                  <div class="history-log">
+                    <h5 class="sub-section-title">🕒 Lịch sử di chuyển hôm nay</h5>
+                    <ul class="history-list">
+                      <li>
+                        <span class="time">07:30</span>
+                        <p>Đến trường học (Đúng giờ)</p>
+                      </li>
+                      <li>
+                        <span class="time">07:12</span>
+                        <p>Rời khỏi vùng Nhà riêng</p>
+                      </li>
+                      <li>
+                        <span class="time">Hôm qua</span>
+                        <p>Về nhà an toàn lúc 17:05</p>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 5: Reports -->
+        <section id="tab-reports" class="tab-content">
+          <div class="grid-2-col">
+            
+            <!-- Usage Chart -->
+            <div class="card playful-card">
+              <div class="card-header">
+                <h4 class="card-title">📊 Thời gian sử dụng điện thoại tuần này</h4>
+              </div>
+              <div class="card-body">
+                <div class="chart-container">
+                  <canvas id="weeklyTimeChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- App Category Distribution -->
+            <div class="card playful-card">
+              <div class="card-header">
+                <h4 class="card-title">🍕 Phân bố ứng dụng sử dụng nhiều nhất</h4>
+              </div>
+              <div class="card-body">
+                <div class="chart-grid">
+                  <div class="chart-doughnut-container">
+                    <canvas id="categoryDistributionChart"></canvas>
+                  </div>
+                  <div class="app-rankings">
+                    <h5 class="sub-section-title">Top 4 App dùng nhiều nhất</h5>
+                    <ul class="rank-list">
+                      <li>
+                        <span class="rank-num">1</span>
+                        <span class="rank-name">YouTube Kids</span>
+                        <span class="rank-time">45 phút</span>
+                      </li>
+                      <li>
+                        <span class="rank-num">2</span>
+                        <span class="rank-name">Duolingo</span>
+                        <span class="rank-time">30 phút</span>
+                      </li>
+                      <li>
+                        <span class="rank-num">3</span>
+                        <span class="rank-name">Roblox</span>
+                        <span class="rank-time">15 phút</span>
+                      </li>
+                      <li>
+                        <span class="rank-num">4</span>
+                        <span class="rank-name">Sách nói thông minh</span>
+                        <span class="rank-time">10 phút</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Tab 6: Agreements -->
+        <section id="tab-agreements" class="tab-content">
+          <div class="grid-2-col">
+            
+            <!-- Custom Agreement Creator -->
+            <div class="card playful-card">
+              <div class="card-header">
+                <h4 class="card-title">✍️ Soạn thảo Thỏa thuận gia đình</h4>
+              </div>
+              <div class="card-body">
+                <p class="section-desc">Cùng con thỏa thuận các quy tắc sử dụng điện thoại và phần thưởng để khuyến khích tinh thần tự giác của bé.</p>
+                
+                <div class="agreement-form">
+                  <div class="form-group">
+                    <label class="form-label">📜 Quy tắc cần con thực hiện:</label>
+                    <input type="text" id="agree-rule-input" placeholder="ví dụ: Hoàn thành bài tập về nhà trước 19h" class="form-control">
+                  </div>
+                  
+                  <div class="form-group mt-3">
+                    <label class="form-label">🎁 Phần thưởng / Quyền lợi khi đạt được:</label>
+                    <input type="text" id="agree-reward-input" placeholder="ví dụ: Cộng thêm 30 phút chơi game vào cuối tuần" class="form-control">
+                  </div>
+
+                  <div class="form-group mt-3">
+                    <label class="form-label">📅 Tần suất áp dụng:</label>
+                    <select id="agree-frequency" class="form-select">
+                      <option value="daily">Mỗi ngày</option>
+                      <option value="weekly" selected>Hàng tuần</option>
+                      <option value="weekend">Chỉ cuối tuần</option>
+                    </select>
+                  </div>
+
+                  <button class="btn btn-primary w-100 mt-4" id="btn-create-agreement">
+                    ➕ Ký kết thỏa thuận này với con
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Agreement Display Board -->
+            <div class="card playful-card">
+              <div class="card-header">
+                <h4 class="card-title">📜 Bản Thỏa thuận Kỹ thuật số (Digital Contract)</h4>
+              </div>
+              <div class="card-body">
+                <div class="digital-contract" id="digital-contract-board">
+                  <div class="contract-ribbon">🏆 THỎA THUẬN YÊU THƯƠNG 🏆</div>
+                  
+                  <div class="contract-list-items" id="contract-items-container">
+                    
+                    <div class="contract-item-row">
+                      <div class="contract-item-check">✅</div>
+                      <div class="contract-item-text">
+                        <strong>Quy tắc:</strong> Không chạm vào điện thoại trước khi đi ngủ ít nhất 30 phút.
+                        <br>
+                        <strong>Phần thưởng:</strong> Được đọc truyện cổ tích cùng mẹ trước khi ngủ.
+                      </div>
+                    </div>
+
+                    <div class="contract-item-row">
+                      <div class="contract-item-check">✅</div>
+                      <div class="contract-item-text">
+                        <strong>Quy tắc:</strong> Giúp bố mẹ làm việc nhà (quét nhà, lau bàn).
+                        <br>
+                        <strong>Phần thưởng:</strong> Tặng thêm 15 phút xem hoạt hình ngày hôm sau.
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <!-- Signatures section -->
+                  <div class="contract-signatures">
+                    <div class="signature-box parent-sig">
+                      <span class="sig-label">Chữ ký Phụ huynh</span>
+                      <div class="sig-drawn parent-signed">Bố Mẹ Gia Bảo</div>
+                    </div>
+                    <div class="signature-box child-sig">
+                      <span class="sig-label">Chữ ký của Con</span>
+                      <div class="sig-drawn child-signed" id="contract-child-sig">Gia Bảo 👶</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Right Panel: Child Phone Simulator -->
+    <aside class="right-panel">
+      <div class="simulator-wrapper">
+        <div class="sim-header-title">
+          <span>📱 Trình giả lập điện thoại con</span>
+        </div>
+        
+        <!-- Phone Device Frame -->
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-speaker"></div>
+          
+          <!-- Screen Container -->
+          <div class="phone-screen" id="child-phone-screen">
+            
+            <!-- Status Bar -->
+            <div class="phone-status-bar">
+              <span class="time" id="phone-clock">15:15</span>
+              <div class="icons">
+                <span class="wifi">📶</span>
+                <span class="battery">🔋 85%</span>
+              </div>
+            </div>
+            
+            <!-- Screen Contents -->
+            <div class="phone-app-area" id="phone-app-area">
+              
+              <!-- Child Home View -->
+              <div class="phone-view active" id="phone-view-home">
+                
+                <!-- Child App Top Widget -->
+                <div class="phone-welcome">
+                  <span class="avatar">👦</span>
+                  <div class="welcome-text">
+                    <h4>Chào con, Gia Bảo!</h4>
+                    <p class="time-left-bubble" id="phone-time-left">Hôm nay còn: <strong>45 phút</strong></p>
+                  </div>
+                </div>
+
+                <!-- Kids App Grid -->
+                <div class="phone-apps-grid">
+                  
+                  <div class="phone-app-icon-wrapper" data-app="duolingo">
+                    <div class="app-icon duolingo-bg">🦉</div>
+                    <span class="app-name">Duolingo</span>
+                  </div>
+
+                  <div class="phone-app-icon-wrapper" data-app="youtube" id="phone-app-youtube">
+                    <div class="app-icon youtube-bg">🎥</div>
+                    <span class="app-name">YouTube Kids</span>
+                    <div class="locked-overlay" id="overlay-youtube"><i data-lucide="lock"></i></div>
+                  </div>
+
+                  <div class="phone-app-icon-wrapper" data-app="tiktok" id="phone-app-tiktok">
+                    <div class="app-icon tiktok-bg">🎵</div>
+                    <span class="app-name">TikTok</span>
+                    <div class="locked-overlay" id="overlay-tiktok"><i data-lucide="lock"></i></div>
+                  </div>
+
+                  <div class="phone-app-icon-wrapper" data-app="roblox" id="phone-app-roblox">
+                    <div class="app-icon roblox-bg">🎮</div>
+                    <span class="app-name">Roblox</span>
+                    <div class="locked-overlay" id="overlay-roblox"><i data-lucide="lock"></i></div>
+                  </div>
+
+                  <div class="phone-app-icon-wrapper" data-app="calculator">
+                    <div class="app-icon calculator-bg">➕</div>
+                    <span class="app-name">Máy tính</span>
+                  </div>
+
+                  <div class="phone-app-icon-wrapper" data-app="audiobook">
+                    <div class="app-icon audiobook-bg">🎧</div>
+                    <span class="app-name">Sách nói</span>
+                  </div>
+                </div>
+
+                <!-- Request Time Button for Child -->
+                <div class="phone-footer-action">
+                  <button class="btn btn-primary btn-round w-100" id="btn-child-ask-time">
+                    🙋 Xin thêm thời gian chơi
+                  </button>
+                </div>
+              </div>
+
+              <!-- Locked Screen View -->
+              <div class="phone-view" id="phone-view-locked">
+                <div class="locked-content">
+                  <span class="lock-emoji">🔒</span>
+                  <h3>Đến giờ nghỉ ngơi rồi!</h3>
+                  <p id="lock-screen-message">Bố mẹ đã khóa điện thoại để bảo vệ mắt và sức khỏe của con.</p>
+                  
+                  <div class="lock-stats">
+                    <span>Hôm nay đã dùng: <strong>1h 15m</strong></span>
+                  </div>
+                  
+                  <button class="btn btn-warning btn-round" id="btn-child-ask-time-lock">
+                    🙋 Xin thêm 15 phút sử dụng
+                  </button>
+                </div>
+              </div>
+
+              <!-- Study Mode View (overlay block) -->
+              <div class="phone-view" id="phone-view-studymode">
+                <div class="locked-content study-theme">
+                  <span class="lock-emoji">📖</span>
+                  <h3>Giờ Học Bài Chăm Chỉ</h3>
+                  <p>Các ứng dụng mạng xã hội và game đã tạm khóa để con tập trung học nhé!</p>
+                  <p class="sub-text">Con có thể dùng các ứng dụng học tập như <strong>Duolingo</strong>, <strong>Máy tính</strong>.</p>
+                  
+                  <button class="btn btn-light-blue btn-round mt-3" id="btn-go-back-study">
+                    Quay lại màn hình học tập
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Home Button Indicator -->
+            <div class="phone-home-indicator" id="phone-home-btn"></div>
+          </div>
+        </div>
+
+        <!-- Simulator Instructions Panel -->
+        <div class="sim-instructions">
+          <p>💡 <strong>Mẹo:</strong> Bật/tắt các công tắc bên trái để thấy màn hình điện thoại của con thay đổi tức thì!</p>
+        </div>
+
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Request Time Modal (For simulator) -->
+  <div class="modal-overlay" id="ask-time-modal">
+    <div class="modal playful-modal">
+      <div class="modal-header">
+        <h4>🙋 Bé gửi yêu cầu xin thêm giờ</h4>
+        <button class="btn-close-modal" id="btn-close-ask-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Chọn số thời gian muốn xin:</label>
+          <select class="form-select" id="select-ask-duration">
+            <option value="15">Xin thêm 15 phút</option>
+            <option value="30">Xin thêm 30 phút</option>
+            <option value="60">Xin thêm 1 tiếng</option>
+          </select>
+        </div>
+        <div class="form-group mt-3">
+          <label class="form-label">Lý do xin thêm:</label>
+          <textarea class="form-control" id="txt-ask-reason" placeholder="Con đã làm xong bài tập về nhà / Con muốn học tiếng Anh thêm..." rows="3"></textarea>
+        </div>
+        <button class="btn btn-primary w-100 mt-4" id="btn-submit-time-request">Gửi yêu cầu đến Bố Mẹ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet Map Library -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Chart.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Lucide Icon Library -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide/dist/umd/lucide.min.js"></script>
+
+  <!-- App Custom Logic JS -->
+  <script src="app.js"></script>
+</body>
+</html>
